@@ -18,12 +18,19 @@ const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 const LINE =
   'Soy sauce on vanilla ice cream is just salted caramel with a passport — the salt wakes up the cream and the umami makes plain vanilla taste expensive.';
 
-if (LINE.length < 1 || LINE.length > 199 || !LINE.trim()) {
-  console.error('entry must be 1-199 characters of non-whitespace text');
-  process.exit(1);
-}
 if (LINE.includes('\n')) {
   console.error('entry must be a single line');
+  process.exit(1);
+}
+
+// Count characters as Unicode code points, not UTF-16 code units: the
+// gate counts characters, and a code point outside the BMP (emoji,
+// some punctuation) is one character but two UTF-16 units. For this
+// entry both counts agree at 150, but the code-point count is the
+// correct gate check for any future edit of the line.
+const CHAR_COUNT = [...LINE].length;
+if (CHAR_COUNT < 1 || CHAR_COUNT > 199 || !LINE.trim()) {
+  console.error('entry must be 1-199 characters of non-whitespace text');
   process.exit(1);
 }
 
